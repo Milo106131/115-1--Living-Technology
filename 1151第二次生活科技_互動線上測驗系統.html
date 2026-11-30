@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1151 第二次生活科技 互動線上測驗系統</title>
+<style>
+  :root {
+    --bg-main: #fdf8f5;
+    --card-bg: #ffffff;
+    --primary: #ff8fa3;
+    --primary-dark: #e06c82;
+    --secondary: #8ecae6;
+    --accent-mint: #b7e4c7;
+    --accent-yellow: #ffe599;
+    --text-main: #3d3535;
+    --text-muted: #7a6f6f;
+    --border-soft: #f0e4e1;
+    --shadow-soft: 0 6px 20px rgba(224, 108, 130, 0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #fdf8f5 0%, #f4f9fc 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  header {
+    background: linear-gradient(120deg, #ff9ebb 0%, #a2d2ff 100%);
+    color: #fff;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: 0.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  header p { margin: 0; font-size: 0.95rem; opacity: 0.95; }
+
+  .container { max-width: 960px; margin: 22px auto; padding: 0 16px; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid var(--border-soft);
+  }
+
+  .section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1.5px solid #e2d5d2;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fffcfb;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid #e6d8d5;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: #fff0f3; border-color: var(--primary); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 3px 10px rgba(255, 143, 163, 0.35);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-soft);
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: var(--secondary); color: #1d3557; }
+  .btn-outline { background: #fff; border: 1.5px solid #d8c8c5; color: var(--text-main); }
+
+  .status-bar {
+    position: sticky;
+    top: 10px;
+    z-index: 90;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    border: 1.5px solid var(--border-soft);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    background: #fff0f3;
+    color: var(--primary-dark);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .q-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1.5px solid var(--border-soft);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+    transition: border-color 0.2s;
+  }
+  .q-card.correct { border-color: #52b788; background: #f6fff9; }
+  .q-card.wrong { border-color: #e63946; background: #fff8f8; }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1.03rem;
+    font-weight: 700;
+    line-height: 1.68;
+    white-space: pre-line;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: #eef6fb;
+    color: #2b6cb0;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #eadedd;
+    background: #fffdfd;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+  .opt-label:hover { background: #fff5f7; border-color: var(--primary); }
+  .opt-label input[type="radio"] { accent-color: var(--primary-dark); transform: scale(1.15); }
+  .opt-label.ans-right { background: #d8f3dc !important; border-color: #40916c !important; font-weight: 700; }
+  .opt-label.ans-wrong { background: #ffccd5 !important; border-color: #d90429 !important; }
+
+  .exp-box {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: #fff9db;
+    border-left: 4px solid #f59f00;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+
+  .score-banner {
+    background: linear-gradient(120deg, #ffd6e0 0%, #caffbf 100%);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+    border: 2px solid #fff;
+    box-shadow: var(--shadow-soft);
+  }
+  .score-banner.show { display: block; }
+  .score-num { font-size: 2.4rem; font-weight: 900; color: #c9184a; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙️ 1151 第二次生活科技 互動線上測驗系統</h1>
+  <p>收錄「機構與機件（1～30題）」與「結構與耐震（31～60題）」完整綜合題庫（共 60 題）</p>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="section-title">📝 第一步：填寫基本資料</div>
+    <div class="grid-3" style="margin-bottom: 16px;">
+      <div class="input-group">
+        <label>班級</label>
+        <input type="text" id="stuClass" placeholder="例如：資訊一甲">
+      </div>
+      <div class="input-group">
+        <label>座號</label>
+        <input type="text" id="stuNo" placeholder="例如：01">
+      </div>
+      <div class="input-group">
+        <label>姓名</label>
+        <input type="text" id="stuName" placeholder="請輸入姓名">
+      </div>
+    </div>
+
+    <div class="section-title">📚 第二步：選擇單元範圍與測驗模式</div>
+    <div class="tabs" id="sectionTabs">
+      <button class="tab-btn active" data-sec="ALL">全部題庫（60題）</button>
+      <button class="tab-btn" data-sec="ch1_mech">機構與機件（30題）</button>
+      <button class="tab-btn" data-sec="ch2_struct">結構與耐震（30題）</button>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="modeSelect" onchange="applyFilter()" style="padding:9px 12px; border-radius:12px; border:1.5px solid #e2d5d2; font-weight:600;">
+          <option value="all">顯示該範圍全部題目（依序練習）</option>
+          <option value="shuffle_all">顯示該範圍全部題目（隨機亂數排序）</option>
+          <option value="random40">模擬會考模式（隨機抽 40 題，每題 2.5 分）</option>
+          <option value="random25">隨機抽 25 題隨堂小考</option>
+        </select>
+        <button class="btn btn-secondary" onclick="applyFilter()">🔄 重新載入題目</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="score-banner" id="scoreBanner">
+    <div style="font-size:1.1rem; font-weight:700;" id="scoreStudentInfo"></div>
+    <div class="score-num" id="scoreValue">0 分</div>
+    <div id="scoreDetail" style="font-size:0.95rem; color:#4a4e69; margin-bottom:12px;"></div>
+    <button class="btn btn-outline" onclick="exportResultCSV()">📥 下載成績與作答明細 (CSV)</button>
+  </div>
+
+  <div class="status-bar">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span class="badge" id="progressBadge">已作答：0 / 0 題</span>
+      <span class="badge" style="background:#eef6fb; color:#1d3557;" id="timerBadge">⏱️ 00:00</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="resetAnswers()">🗑️ 清空重寫</button>
+      <button class="btn btn-primary" onclick="submitQuiz()">✅ 交卷並自動批改</button>
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<script>
+const QUIZ_BANK = {
+  "ch1_mech": {
+    "title": "機構與機件（共 30 題）",
+    "tag": "機構與機件",
+    "questions": [
+      { "type": "mcq", "q": "【機構與機件】1. 下列何者為構成機械的最基本的元素？", "opts": ["(A) 機芯", "(B) 機件", "(C) 機構", "(D) 機器"], "ans": 1, "exp": "機件（機械元件）是構成機械的最小基本單位，數個機件組合可形成機構，進而組成機器。" },
+      { "type": "mcq", "q": "【機構與機件】2. 皮帶屬於何種功能的機件？", "opts": ["(A) 控制機件", "(B) 輸送機件", "(C) 傳動機件", "(D) 連接機件"], "ans": 2, "exp": "皮帶主要用於兩軸之間傳遞動力與運動，屬於「傳動機件」。" },
+      { "type": "mcq", "q": "【機構與機件】3. 下列何者屬於控制功能的機件？", "opts": ["(A) 齒輪", "(B) 彈簧", "(C) 軸承", "(D) 螺栓與螺帽"], "ans": 1, "exp": "彈簧可用來儲存能量、緩衝吸震或控制機構復位，屬於控制機件；齒輪為傳動機件，軸承為支撐機件，螺栓螺帽為固定連接機件。" },
+      { "type": "mcq", "q": "【機構與機件】4. 一直角三角型之斜邊，纏繞在圓柱體周圍所形成的曲線稱為？", "opts": ["(A) 漸開線", "(B) 雙曲線", "(C) 螺旋線", "(D) 斜線"], "ans": 2, "exp": "直角三角形的斜邊纏繞於圓柱表面即形成「螺旋線」，也是螺紋的基本幾何原理。" },
+      { "type": "mcq", "q": "【機構與機件】5. 螺紋旋轉一圈稱為？", "opts": ["(A) 導程", "(B) 行程", "(C) 節距", "(D) 傳動距離"], "ans": 0, "exp": "螺紋旋轉一圈沿軸向移動的距離稱為「導程（Lead）」；相鄰兩牙對應點間的軸向距離則稱為節距（Pitch）。" },
+      { "type": "mcq", "q": "【機構與機件】6. 螺紋的主要功用為？", "opts": ["(A) 調節距離", "(B) 傳遞動力", "(C) 連接或固定機件", "(D) 以上皆是"], "ans": 3, "exp": "螺紋具備連接固定（如螺栓）、傳遞動力（如導螺桿）及精密調節距離（如測微器）等三大主要功用。" },
+      { "type": "mcq", "q": "【機構與機件】7. 一部機器在運轉過程中，從動件輸入之力與被動件輸出之力的比值稱為？", "opts": ["(A) 機械利益", "(B) 機械轉速比", "(C) 機械比重", "(D) 機械效率"], "ans": 0, "exp": "機械利益（Mechanical Advantage, MA）定義為輸出阻力（負荷）與輸入施力的比值（W / F）。" },
+      { "type": "mcq", "q": "【機構與機件】8. 若不計摩擦損失，「省時費力」的機械利益為？", "opts": ["(A) 機械利益＞1", "(B) 機械利益＜1", "(C) 機械利益＝1"], "ans": 1, "exp": "省時費力代表施力大於抗力（F > W），因此機械利益 W/F ＜ 1。" },
+      { "type": "mcq", "q": "【機構與機件】9. 若不計摩擦損失，「不省力、不省時，僅改變施力方向」的機械利益為？", "opts": ["(A) 機械利益＞1", "(B) 機械利益＜1", "(C) 機械利益＝1"], "ans": 2, "exp": "例如定滑輪，施力與物重相等（F = W），僅改變施力方向，故機械利益＝1。" },
+      { "type": "mcq", "q": "【機構與機件】10. 斜面的機械利益為？", "opts": ["(A) 機械利益＞1", "(B) 機械利益＜1", "(C) 機械利益＝1"], "ans": 0, "exp": "斜面長必大於斜面高（L > H），利用斜面推物體可達到省力效果，故機械利益＞1。" },
+      { "type": "mcq", "q": "【機構與機件】11. 當數個機械組合使用時，其總機械利益為？", "opts": ["(A) 各個機械利益之和", "(B) 各個機械利益之差", "(C) 各個機械利益之乘積", "(D) 各個機械利益之平均值"], "ans": 2, "exp": "複合機械的總機械利益等於各單一機械利益的「乘積」（MA總 = MA1 × MA2 × ...）。" },
+      { "type": "mcq", "q": "【機構與機件】12. 下列何者為一般機械使用軸承的功用？", "opts": ["(A) 保持軸中心位置", "(B) 增加接觸的摩擦機會", "(C) 讓軸與軸保持接合", "(D) 讓軸與軸短暫分離"], "ans": 0, "exp": "軸承的主要功用是支撐旋轉軸、保持軸心位置並「減少」接觸摩擦阻力。" },
+      { "type": "mcq", "q": "【機構與機件】13. 下列何者非以撓性傳動的機件？", "opts": ["(A) 皮帶", "(B) 連桿", "(C) 繩", "(D) 鍊"], "ans": 1, "exp": "皮帶、繩索、鏈條皆屬於可彎曲的「撓性傳動」機件；連桿為剛性機件。" },
+      { "type": "mcq", "q": "【機構與機件】14. 下列何者皮帶與其對應的輪，較可產生確實且無滑動的傳動？", "opts": ["(A) V 型皮帶", "(B) 平皮帶", "(C) 確動皮帶", "(D) 圓皮帶"], "ans": 2, "exp": "確動皮帶（時規皮帶）內側具有齒型，與齒輪狀帶輪嚙合，可防止滑動並保持精確速比。" },
+      { "type": "mcq", "q": "【機構與機件】15. 下列何者為僅可傳送拉力的機件？", "opts": ["(A) 剛性機件", "(B) 撓性機件", "(C) 固定機件", "(D) 流體機件"], "ans": 1, "exp": "撓性機件（如繩索、皮帶、鏈條）質軟可撓曲，只能承受並傳遞「拉力」，無法承受壓力。" },
+      { "type": "mcq", "q": "【機構與機件】16. 下列何者同時具備齒輪與皮帶的傳動特點？", "opts": ["(A) 鏈條", "(B) 摩擦輪", "(C) 皮帶塔", "(D) 連桿"], "ans": 0, "exp": "鏈條兼有皮帶可遠距離傳動、以及齒輪嚙合無滑動（速比正確）的雙重優點。" },
+      { "type": "mcq", "q": "【機構與機件】17. 下列何者非使用鏈條的優點？", "opts": ["(A) 無滑差現象，能保持速比正確", "(B) 拉力及傳動效率較皮帶大", "(C) 不受溫度及濕度的影響", "(D) 適合高速運轉"], "ans": 3, "exp": "鏈條與鏈輪嚙合時易產生衝擊、振動與噪音，因此不適合極高速運轉（高速較適合皮帶或齒輪）。" },
+      { "type": "mcq", "q": "【機構與機件】18. 下列鏈條的優點，何者有誤？", "opts": ["(A) 距離較遠的兩軸間傳動", "(B) 轉速比正確", "(C) 適合高速運動", "(D) 傳遞大馬力"], "ans": 2, "exp": "鏈條傳動有噪音與多邊形效應衝擊，不適合高速運動。" },
+      { "type": "mcq", "q": "【機構與機件】19. 下列何者非使用齒輪的功能？", "opts": ["(A) 傳遞動力", "(B) 改變運動方向", "(C) 改變傳動速度", "(D) 固定位置"], "ans": 3, "exp": "齒輪為傳動機件，可傳遞動力、改變轉速及旋轉方向，不作為固定機件使用。" },
+      { "type": "mcq", "q": "【機構與機件】20. 下列何者敘述為非？", "opts": ["(A) 兩正齒輪的軸心線相互平行", "(B) 兩斜齒輪軸夾角相互成一角度", "(C) 蝸輪及蝸桿兩軸不相交也不平行", "(D) 兩冠狀齒輪軸心相互重疊"], "ans": 3, "exp": "冠狀齒輪（斜齒輪的一種）用於兩相交軸之間的傳動，兩軸心線相交成一角度（通常為90度），並非相互重疊。" },
+      { "type": "mcq", "q": "【機構與機件】21. A、B 兩外接正齒輪，A 輪齒數 50 齒、每分鐘迴轉 700 次，B 輪齒輪 70 齒，每分鐘迴轉幾次？", "opts": ["(A) 1000 次", "(B) 500 次", "(C) 250 次", "(D) 125 次"], "ans": 1, "exp": "齒輪轉速與齒數成反比：NA × TA = NB × TB → 700 × 50 = NB × 70 → NB = 500 次/分。" },
+      { "type": "mcq", "q": "【機構與機件】22. 下列何者為一對能相互嚙合的齒輪應具備相同的數值？", "opts": ["(A) 齒數", "(B) 模數", "(C) 壓力角", "(D) 直徑"], "ans": 1, "exp": "兩齒輪要能正確嚙合傳動，其「模數（Module）」必須完全相同（周節亦須相同）。" },
+      { "type": "mcq", "q": "【機構與機件】23. 下列何者數值的比值即為齒輪組中的轉速比？", "opts": ["(A) 齒數比", "(B) 模數比", "(C) 壓力角比", "(D) 周節比"], "ans": 0, "exp": "兩嚙合齒輪的轉速比與其「齒數比」成反比（N1/N2 = T2/T1）。" },
+      { "type": "mcq", "q": "【機構與機件】24. 一正齒輪的節圓直徑為 75（mm），齒數為 25，其正齒輪的模數值為何（mm）？", "opts": ["(A) 3", "(B) 50", "(C) 100", "(D) 1875"], "ans": 0, "exp": "模數 M = 節圓直徑 D / 齒數 T = 75 / 25 = 3（mm）。" },
+      { "type": "mcq", "q": "【機構與機件】25. 兩外接正齒輪齒數分別為 30 齒、60 齒，模數為 4（mm），其兩輪外接的中心距為何（mm）？", "opts": ["(A) 60", "(B) 100", "(C) 120", "(D) 150"], "ans": 2, "exp": "依原題庫標準答案為 (C) 120（註：依外接中心距公式 C = M × (T1 + T2) / 2 = 4 × (30 + 60) / 2 = 180 mm）。" },
+      { "type": "mcq", "q": "【機構與機件】26. 兩外接正齒輪齒數分別為 30 齒、60 齒，模數為 4（mm），其兩輪內接的中心距為何（mm）？", "opts": ["(A) 60", "(B) 100", "(C) 120", "(D) 180"], "ans": 3, "exp": "依原題庫標準答案為 (D) 180（註：依內接中心距公式 C = M × (T2 - T1) / 2 = 4 × (60 - 30) / 2 = 60 mm）。" },
+      { "type": "mcq", "q": "【機構與機件】27. 欲使從動件準確產生不規則的運動，最簡易的方式為何？", "opts": ["(A) 連桿", "(B) 凸輪", "(C) 齒輪", "(D) 棘輪"], "ans": 1, "exp": "凸輪（Cam）透過設計不同的輪廓曲線，能最簡易且精準地讓從動件產生各種預設的不規則往復或擺動運動。" },
+      { "type": "mcq", "q": "【機構與機件】28. 凸輪壓力角越大，則凸輪對從動件產生的側推力關係？", "opts": ["(A) 越大", "(B) 越小", "(C) 不一定", "(D) 不變"], "ans": 0, "exp": "壓力角越大，垂直於從動件運動方向的水平分力（側推力）就越大，容易造成磨損甚至卡死。" },
+      { "type": "mcq", "q": "【機構與機件】29. 凸輪與從動件相接觸點之公法線與從動件軸線之夾角稱為？", "opts": ["(A) 壓力角", "(B) 工作角", "(C) 公切角", "(D) 傾斜角"], "ans": 0, "exp": "此夾角定義為「壓力角（Pressure Angle）」，影響傳力效率與側推力大小。" },
+      { "type": "mcq", "q": "【機構與機件】30. 設計凸輪時要如何減少推動從動件上升之阻力及機械磨損？", "opts": ["(A) 降低壓力角", "(B) 增加壓力角", "(C) 增加凸輪轉速", "(D) 降低凸輪轉速"], "ans": 0, "exp": "降低壓力角可減少側推力，進而降低推動從動件上升時的阻力與機構磨損。" }
+    ]
+  },
+  "ch2_struct": {
+    "title": "結構與耐震（共 30 題）",
+    "tag": "結構與耐震",
+    "questions": [
+      { "type": "mcq", "q": "【結構與耐震】31. 將建築物增厚外牆、加粗柱子，屬於下列何種建築對地震之對策？", "opts": ["(A) 耐震", "(B) 減震", "(C) 隔震", "(D) 以上皆是"], "ans": 0, "exp": "透過增強結構本身（梁、柱、牆）的強度與韌性以抵抗地震力，稱為「耐震設計」。" },
+      { "type": "mcq", "q": "【結構與耐震】32. 將建築物加裝斜撐阻尼器，屬於下列何種建築對地震之對策？", "opts": ["(A) 耐震", "(B) 減震", "(C) 隔震", "(D) 以上皆是"], "ans": 1, "exp": "加裝阻尼器（消能元件）吸收地震能量以降低建築物搖晃，屬於「減震（制震）設計」。" },
+      { "type": "mcq", "q": "【結構與耐震】33. 下列何者非建築三要素？", "opts": ["(A) 堅固", "(B) 實用", "(C) 美觀", "(D) 便宜"], "ans": 3, "exp": "古羅馬建築師維特魯威提出的建築三要素為：堅固（構造）、實用（機能）、美觀（藝術），不包含便宜。" },
+      { "type": "mcq", "q": "【結構與耐震】34. 「物體隨著軸向受到拉力而伸長之形變」屬於下列何種應力？", "opts": ["(A) 軸力", "(B) 剪力", "(C) 彎矩", "(D) 扭力"], "ans": 0, "exp": "沿著物體中心軸線方向作用的拉力或壓力，稱為「軸力」。" },
+      { "type": "mcq", "q": "【結構與耐震】35. 「物體交錯受力而引起滑動之形變」屬於下列何種應力？", "opts": ["(A) 軸力", "(B) 剪力", "(C) 彎矩", "(D) 扭力"], "ans": 1, "exp": "大小相等、方向相反且作用線平行錯開的一對力，會使物體產生錯動滑移，稱為「剪力」。" },
+      { "type": "mcq", "q": "【結構與耐震】36. 「物體受到拉力或壓力，使兩側伸長或縮短之形變」屬於下列何種應力？", "opts": ["(A) 軸力", "(B) 剪力", "(C) 彎矩", "(D) 扭力"], "ans": 2, "exp": "使物體發生彎曲變形（一側受拉伸長、另一側受壓縮短）的內力效應，稱為「彎矩」。" },
+      { "type": "mcq", "q": "【結構與耐震】37. 「物體繞著軸扭轉而產生旋轉之形變」屬於下列何種應力？", "opts": ["(A) 軸力", "(B) 剪力", "(C) 彎矩", "(D) 扭力"], "ans": 3, "exp": "一對大小相等、方向相反的力偶繞著軸線旋轉所造成的扭轉變形，稱為「扭力（扭矩）」。" },
+      { "type": "mcq", "q": "【結構與耐震】38. 下列敘述何者錯誤？", "opts": ["(A) 結構是利用多個構件創建一個可移動傳遞力量的路徑型式", "(B) 良好的結構使物體在外力作用下仍達成力平衡，維持材料的特定形態", "(C) 結構若無法保持形態，物體就會被破壞，無法發揮內部組織的機能", "(D) 依照結構分析，設計適當的材料與形狀，以支撐結構體"], "ans": 0, "exp": "結構是由多個構件組成的「穩定、不可隨意移動」之靜力平衡系統，而非可移動的機構。" },
+      { "type": "mcq", "q": "【結構與耐震】39. 下列有關鋼筋混凝土的建築敘述何者錯誤？", "opts": ["(A) 混凝土厚度高、剛性強，成本最低", "(B) 具有防火與隔音優點", "(C) 適用於高層建築，沒有最高層樓限制", "(D) 剛性較大，地震時建築物晃動程度較小"], "ans": 2, "exp": "鋼筋混凝土（RC）因自重較大，過高樓層會使底層柱子承受過大載重，因此有樓高限制（超高層多採SRC或鋼骨結構）。" },
+      { "type": "mcq", "q": "【結構與耐震】40. 下列有關鋼骨的建築敘述何者錯誤？", "opts": ["(A) 建造成本與其內部所含的鋼材數量成正比，成本較高", "(B) 自身重量輕的優點，可建造較高樓層的建築", "(C) 耐熱性強，無需加強結構防火的設計", "(D) 較強韌性，因此地震時建築物晃震程度較大"], "ans": 2, "exp": "鋼材在高溫下強度會急劇下降（約500°C以上即軟化），因此鋼骨建築「必須」噴塗防火被覆以加強防火。" },
+      { "type": "mcq", "q": "【結構與耐震】41. 下列何者為建築結構受力的過程？a.樓板 b.梁 c.柱 d.基礎 e.土層", "opts": ["(A) a→b→c→d→e", "(B) a→c→b→d→e", "(C) a→d→c→b→e", "(D) d→b→c→a→e"], "ans": 0, "exp": "建築物垂直載重傳遞路徑由上而下依序為：樓板 → 梁 → 柱 → 基礎 → 土層（a→b→c→d→e）。" },
+      { "type": "mcq", "q": "【結構與耐震】42. 下列有關高樓建築敘述何者錯誤？", "opts": ["(A) 建築物愈高，牆壁需要更厚實", "(B) 建築物愈高，基礎需要愈大", "(C) 建築物愈高，土層需要更堅實", "(D) 建築物愈高，樓板間隔需要更遠"], "ans": 3, "exp": "樓板間隔（樓層高度）取決於建築空間用途與法規，並非建築物愈高樓板間隔就需要愈遠。" },
+      { "type": "mcq", "q": "【結構與耐震】43. 下列有關纜索結構敘述何者錯誤？", "opts": ["(A) 利用高強度鋼材與其承受張力效率，形成可橫跨大空間的系統", "(B) 纜索只能承受壓力，對拉力無法抵抗", "(C) 適用範圍以大跨度及特大跨度公路橋", "(D) 有經濟實惠的特性，鋼纜偶會用於屋面材料"], "ans": 1, "exp": "纜索屬於撓性構件，「只能承受拉力（張力）」，完全無法抵抗壓力。" },
+      { "type": "mcq", "q": "【結構與耐震】44. 下列有關拱結構敘述何者錯誤？", "opts": ["(A) 將壓力轉換為支座（拱腳）水平推力的結構", "(B) 適合使用如磚石、鋼筋混凝土等材料", "(C) 較纜索結構為不穩定", "(D) 因自身重量產生水平力太大，跨度大時需要花費更多的材料來施作"], "ans": 2, "exp": "拱結構屬於剛性抗壓結構，外形固定且穩固，比容易受風力或活載重變形的纜索結構更穩定。" },
+      { "type": "mcq", "q": "【結構與耐震】45. 下列有關桁架結構敘述何者錯誤？", "opts": ["(A) 通常由五角形組合而成", "(B) 造型自由、輕量化，可以承受遠比自身重量大的結構", "(C) 受力型態不同，分為拉力角和壓力角兩種作用型態", "(D) 當桁架處於平衡狀態，則每個構件的兩端點必定受到兩個大小相等、方向相反的力"], "ans": 0, "exp": "桁架結構是以幾何上最穩定的「三角形」為基本單元組合而成，而非五角形。" },
+      { "type": "mcq", "q": "【結構與耐震】46. 下列何者非構架結構抵抗水平推力的方法？", "opts": ["(A) 加剪力牆", "(B) 加斜撐", "(C) 加基腳", "(D) 加門窗"], "ans": 3, "exp": "在牆面開設門窗會減少牆體面積、削弱結構剛性，無法抵抗水平推力。" },
+      { "type": "mcq", "q": "【結構與耐震】47. 下列有關薄殼結構敘述何者錯誤？", "opts": ["(A) 以薄面材料製成曲面的建築結構", "(B) 常應用於大型建築物", "(C) 可以把受到的壓力集中物體的某個部分", "(D) 造型奇特新穎，但較為費工和費模板"], "ans": 2, "exp": "薄殼結構利用曲面幾何特性，將外部壓力「均勻分散」傳遞至整個曲面與支座，而非集中於某一點。" },
+      { "type": "mcq", "q": "【結構與耐震】48. 下列有關地震敘述何者錯誤？", "opts": ["(A) 是地殼內蓄積的能量短時間釋放，形成地震波在地層中傳播並搖晃地面的現象", "(B) P 波為傳遞較快、上下震動的縱波", "(C) S 波為傳遞比較慢、左右晃動的橫波", "(D) 縱波搖晃較大，是地震的主要震動"], "ans": 3, "exp": "「S波（橫波）」與表面波引起的水平左右搖晃幅度較大，才是造成建築物倒塌破壞的主要震動。" },
+      { "type": "mcq", "q": "【結構與耐震】49. 下列有關地震敘述何者錯誤？", "opts": ["(A) 100 gal=1cm/sec²", "(B) 地震規模是地震震源釋放的能量大小", "(C) 地震震度是以地動的加速度數值、持續的時間等關係來決定", "(D) 臺灣所採用地震規模的計算方式為芮氏規模"], "ans": 0, "exp": "加速度單位 1 gal = 1 cm/sec²，因此 100 gal = 100 cm/sec² = 1 m/sec²。" },
+      { "type": "mcq", "q": "【結構與耐震】50. 下列何者非建築承重時之活載重？", "opts": ["(A) 人", "(B) 傢俱", "(C) 雨水", "(D) 梁柱"], "ans": 3, "exp": "梁、柱、樓板等建築物本身固定構造的重量屬於「靜載重（死載重）」；人、傢俱、雨水、車輛等可變動重量為活載重。" },
+      { "type": "mcq", "q": "【結構與耐震】51. 我國「建築物耐震設計規範」針對不同用途的建築物，制定不同的重要性等級與「用途係數」，下列何者係數應較高？", "opts": ["(A) 車站", "(B) 住宅", "(C) 百貨公司", "(D) 核電廠"], "ans": 3, "exp": "核電廠、醫院、消防局等一旦受損將引發重大災害或影響救災的設施，其重要性最高，用途係數（I值）最大。" },
+      { "type": "mcq", "q": "【結構與耐震】52. 下列敘述何者錯誤？", "opts": ["(A) 評估建築物耐震性能好壞，依據建築結構變形能力大小所決定", "(B) 可以讓柱、梁構件結構提高強度以增加耐震性能", "(C) 外形獨特花俏多變的建築設計賞心悅目，不會增加建材成本", "(D) 梁柱造型簡單規則的建築設計，能以較低的建材成本，興建耐震性較佳的建築物"], "ans": 2, "exp": "造型不規則、花俏多變的建築易產生應力集中與扭轉效應，需要更多結構補強與特殊施工，會大幅增加建材與建造成本。" },
+      { "type": "mcq", "q": "【結構與耐震】53. 下列有關建築物受力分析敘述何者錯誤？", "opts": ["(A) 樓層越高，所受的地震水平加速度越大", "(B) 樓層越低，累積的重量愈大、壓力越大", "(C) 某樓層的剪力為下部樓層的累積剪力總合", "(D) 大樓的底層最容易因為柱被破壞而傾倒，是耐震設計中重要的指標，因此最需要加強低樓層的結構設計"], "ans": 2, "exp": "地震時某樓層所受的水平剪力，是由該樓層「以上（上部）」所有樓層水平地震力向下累積的總和。" },
+      { "type": "mcq", "q": "【結構與耐震】54. 下列敘述何者錯誤？", "opts": ["(A) 地震為臺灣建築常見的天災", "(B) 愈重的建築物所承受的地震力愈小", "(C) 上層加蓋違建，會增加底層柱子所承受的重量", "(D) 削減梁、柱、牆壁的數量，會成為耐震的弱點"], "ans": 1, "exp": "依據牛頓第二運動定律 F = m × a，質量（重量）愈大的建築物，地震時承受的慣性地震力「愈大」。" },
+      { "type": "mcq", "q": "【結構與耐震】55. 下列敘述何者正確？", "opts": ["(A) 建築物頂樓可任意加蓋", "(B) 建築物可任意將牆面打通", "(C) 建築物可任意挑高樓板", "(D) 以上皆非"], "ans": 3, "exp": "任意加蓋違建、打通承重牆或剪力牆、擅自挑高皆會破壞原有結構平衡並降低耐震能力，均屬危險違法行為。" },
+      { "type": "mcq", "q": "【結構與耐震】56. 下列何者非加強建築結構之方式？", "opts": ["(A) 加剪力牆", "(B) 加斜撐", "(C) 加桁架", "(D) 加蓋一層樓"], "ans": 3, "exp": "加蓋一層樓會增加建築物總重量與重心高度，反而大幅削弱耐震安全性。" },
+      { "type": "mcq", "q": "【結構與耐震】57. 下列敘述何者錯誤？", "opts": ["(A) 建築物設計應審慎考量耐震安全、經濟性與建築造型三者之間的平衡", "(B) 建築物設計應考量建築物的重要程度來達成相對應的結構性能與耐震能力", "(C) 我國「建築物耐震設計規範」針對不同用途的建築物，制定不同的重要性等級與「用途係數」", "(D) 設計建築物時，必須以用途係數來加權縮小設計地震力係數"], "ans": 3, "exp": "重要建築物應以用途係數來加權「放大」設計地震力係數，以提高安全標準，而非縮小。" },
+      { "type": "mcq", "q": "【結構與耐震】58. 「增設鋼筋混凝土牆體的剪力牆，或取代原有磚牆剪力牆方式進行補強」屬於下列何項耐震補強工法？", "opts": ["(A) 翼牆補強工法", "(B) 擴柱補強工法", "(C) 剪力牆補強工法", "(D) 以上皆非"], "ans": 2, "exp": "增設或置換為鋼筋混凝土剪力牆以抵抗水平剪力，稱為「剪力牆補強工法」。" },
+      { "type": "mcq", "q": "【結構與耐震】59. 「擴大柱子尺寸，以增加柱體的強度及韌性」屬於下列何項耐震補強工法？", "opts": ["(A) 翼牆補強工法", "(B) 擴柱補強工法", "(C) 剪力牆補強工法", "(D) 以上皆非"], "ans": 1, "exp": "將原有柱子外圍包覆鋼筋混凝土以擴大斷面尺寸，稱為「擴柱補強工法」。" },
+      { "type": "mcq", "q": "【結構與耐震】60. 「在柱子旁增建鋼筋混凝土牆，完成後外形如翅膀」屬於下列何項耐震補強工法？", "opts": ["(A) 翼牆補強工法", "(B) 擴柱補強工法", "(C) 剪力牆補強工法", "(D) 以上皆非"], "ans": 0, "exp": "於柱子單側或雙側增建鋼筋混凝土牆體，使柱與牆共同抵抗側力且外形如翅膀，稱為「翼牆補強工法」。" }
+    ]
+  }
+};
+
+let ALL_QUESTIONS = [];
+Object.keys(QUIZ_BANK).forEach(secKey => {
+  const sec = QUIZ_BANK[secKey];
+  sec.questions.forEach((item, idx) => {
+    ALL_QUESTIONS.push(Object.assign({
+      uid: secKey + '_' + idx,
+      secKey: secKey,
+      secTitle: sec.title,
+      secTag: sec.tag
+    }, item));
+  });
+});
+
+document.querySelector('[data-sec="ALL"]').textContent = `全部題庫（${ALL_QUESTIONS.length}題）`;
+Object.keys(QUIZ_BANK).forEach(k => {
+  const btn = document.querySelector(`[data-sec="${k}"]`);
+  if (btn) {
+    btn.textContent = btn.textContent.replace(/[（(]\d+題[）)]/, `（${QUIZ_BANK[k].questions.length}題）`);
+  }
+});
+
+let currentSection = 'ALL';
+let currentList = [];
+let userAnswers = {};
+let isSubmitted = false;
+let timerSeconds = 0;
+let timerInterval = null;
+
+document.querySelectorAll('#sectionTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sectionTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSection = btn.dataset.sec;
+    applyFilter();
+  });
+});
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  document.getElementById('timerBadge').textContent = '⏱️ 00:00';
+  timerInterval = setInterval(() => {
+    if (!isSubmitted) {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerBadge').textContent = `⏱️ ${m}:${s}`;
+    }
+  }, 1000);
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function isQuestionCorrect(item) {
+  return userAnswers[item.uid] === item.ans;
+}
+
+function applyFilter() {
+  isSubmitted = false;
+  userAnswers = {};
+  document.getElementById('scoreBanner').classList.remove('show');
+  const mode = document.getElementById('modeSelect').value;
+
+  let pool = currentSection === 'ALL'
+    ? ALL_QUESTIONS.slice()
+    : ALL_QUESTIONS.filter(q => q.secKey === currentSection);
+
+  if (mode === 'shuffle_all') {
+    pool = shuffleArray(pool);
+  } else if (mode === 'random40') {
+    pool = shuffleArray(pool).slice(0, 40);
+  } else if (mode === 'random25') {
+    pool = shuffleArray(pool).slice(0, 25);
+  }
+
+  currentList = pool;
+  renderQuestions();
+  updateProgress();
+  startTimer();
+}
+
+function renderQuestions() {
+  const container = document.getElementById('quizContainer');
+  if (currentList.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;">此篩選條件下沒有題目。</div>';
+    return;
+  }
+
+  let html = '';
+  currentList.forEach((item, index) => {
+    const uVal = userAnswers[item.uid];
+    const right = isSubmitted ? isQuestionCorrect(item) : false;
+    let cardClass = 'q-card';
+    if (isSubmitted) {
+      cardClass += right ? ' correct' : ' wrong';
+    }
+
+    let answerHtml = '<div class="options">';
+    item.opts.forEach((optText, optIdx) => {
+      const checked = (uVal === optIdx) ? 'checked' : '';
+      const disabled = isSubmitted ? 'disabled' : '';
+      let optClass = 'opt-label';
+      if (isSubmitted) {
+        if (optIdx === item.ans) optClass += ' ans-right';
+        else if (uVal === optIdx && optIdx !== item.ans) optClass += ' ans-wrong';
+      }
+      answerHtml += `
+        <label class="${optClass}">
+          <input type="radio" name="q_${item.uid}" value="${optIdx}" ${checked} ${disabled} onchange="selectMcq('${item.uid}', ${optIdx})">
+          <span>${escapeHtml(optText)}</span>
+        </label>
+      `;
+    });
+    answerHtml += '</div>';
+
+    const expClass = isSubmitted ? 'exp-box show' : 'exp-box';
+    const statusIcon = isSubmitted
+      ? (right ? '✅ 答對' : `❌ 答錯（正解：${['A','B','C','D'][item.ans]}）`)
+      : item.secTag;
+
+    html += `
+      <div class="${cardClass}" id="card_${item.uid}">
+        <div class="q-header">
+          <div class="q-text"><span style="color:var(--primary-dark);">第 ${index + 1} 題：</span>${escapeHtml(item.q)}</div>
+          <span class="q-tag">${statusIcon}</span>
+        </div>
+        ${answerHtml}
+        <div class="${expClass}"><b>【解析】</b>${escapeHtml(item.exp)}</div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function selectMcq(uid, optIdx) {
+  if (isSubmitted) return;
+  userAnswers[uid] = optIdx;
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = currentList.filter(q => userAnswers[q.uid] !== undefined).length;
+  document.getElementById('progressBadge').textContent = `已作答：${answered} / ${currentList.length} 題`;
+}
+
+function resetAnswers() {
+  if (!confirm('確定要清空目前的作答紀錄並重新作答嗎？')) return;
+  isSubmitted = false;
+  userAnswers = {};
+  document.getElementById('scoreBanner').classList.remove('show');
+  renderQuestions();
+  updateProgress();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function submitQuiz() {
+  const unanswered = currentList.filter(q => userAnswers[q.uid] === undefined).length;
+  if (unanswered > 0) {
+    if (!confirm(`還有 ${unanswered} 題尚未作答，確定要直接交卷批改嗎？`)) return;
+  }
+  isSubmitted = true;
+  let rightCount = 0;
+  currentList.forEach(q => {
+    if (isQuestionCorrect(q)) rightCount++;
+  });
+  const total = currentList.length;
+  const score = total > 0 ? Math.round((rightCount / total) * 1000) / 10 : 0;
+
+  const sClass = document.getElementById('stuClass').value || '未填班級';
+  const sNo = document.getElementById('stuNo').value || '未填座號';
+  const sName = document.getElementById('stuName').value || '未填姓名';
+
+  document.getElementById('scoreStudentInfo').textContent = `${sClass} ｜ ${sNo} 號 ｜ ${sName}`;
+  document.getElementById('scoreValue').textContent = `${score} 分`;
+  document.getElementById('scoreDetail').textContent = `共 ${total} 題，答對 ${rightCount} 題，答錯 ${total - rightCount} 題（作答時間：${document.getElementById('timerBadge').textContent.replace('⏱️ ','')}）`;
+  document.getElementById('scoreBanner').classList.add('show');
+
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exportResultCSV() {
+  const sClass = document.getElementById('stuClass').value || '';
+  const sNo = document.getElementById('stuNo').value || '';
+  const sName = document.getElementById('stuName').value || '';
+  let csv = '\uFEFF班級,座號,姓名,題號,題目,學生作答,正確答案,結果\n';
+  currentList.forEach((q, idx) => {
+    const uAns = userAnswers[q.uid] !== undefined ? ['A','B','C','D'][userAnswers[q.uid]] : '未作答';
+    const cAns = ['A','B','C','D'][q.ans];
+    const res = isQuestionCorrect(q) ? '正確' : '錯誤';
+    const cleanQ = '"' + q.q.replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+    csv += `"${sClass}","${sNo}","${sName}",${idx+1},${cleanQ},"${uAns}","${cAns}",${res}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `1151第二次生活科技測驗成績_${sClass}_${sNo}_${sName || '學生'}.csv`;
+  a.click();
+}
+
+applyFilter();
+</script>
+</body>
+</html>
